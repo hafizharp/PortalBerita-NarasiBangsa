@@ -1,0 +1,43 @@
+.sidebar {
+  width: 250px;
+  padding: 1rem;
+  background-color: #fffdfd;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  height: 100vh; /* pastikan penuh tinggi layar */
+}
+
+.sidebar h3 {
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+  color: #222;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1; /* isi ruang yang tersedia */
+}
+
+.sidebar ul li {
+  margin-bottom: 0.75rem;
+}
+
+.sidebar ul li a {
+  text-decoration: none;
+  color: #333;
+  font-weight: 500;
+  transition: 0.2s;
+}
+
+.sidebar ul li a:hover {
+  color: #007bff;
+}
+
+/* Tambahan khusus untuk tombol login */
+.sidebar ul .login-link {
+  margin-top: auto;
+}

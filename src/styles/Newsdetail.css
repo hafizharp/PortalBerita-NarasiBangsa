@@ -1,0 +1,161 @@
+.news-detail-page {
+  display: flex;
+  gap: 2rem;
+  padding: 2rem;
+  font-family: Arial, sans-serif;
+}
+
+/* SIDEBAR */
+.news-sidebar {
+  width: 220px;
+  background: #1e1e1e; /* sidebar gelap */
+  padding: 1rem;
+  border-radius: 8px;
+  color: #ffffff; /* teks sidebar */
+}
+
+.news-sidebar h3 {
+  font-size: 1rem;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  color: #ffffff; /* h3 putih */
+}
+
+.news-sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+
+.news-sidebar li {
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  color: #dddddd; /* item sidebar abu terang */
+}
+
+/* MAIN CONTENT */
+.news-content {
+  flex: 1;
+  color: #222;
+}
+
+.news-content h2,
+.news-title {
+  color: #222;
+}
+
+.search-bar {
+  width: 100%;
+  padding: 0.5rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.news-image-placeholder {
+  background: #ccc;
+  height: 200px;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #444;
+  font-weight: bold;
+}
+
+.news-image {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.news-title {
+  font-size: 1.5rem;
+  margin-bottom: 0.3rem;
+  color: #222;
+}
+
+.news-meta {
+  font-size: 0.85rem;
+  color: #777;
+  margin-bottom: 1rem;
+}
+
+.news-category {
+  color: #007bff;
+}
+
+.news-body {
+  font-size: 1rem;
+  margin-bottom: 1rem;
+  color: #333;
+}
+
+/* COMMENTS SECTION */
+.comments-section {
+  margin-top: 2rem;
+}
+
+.comment-form {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.comment-input {
+  flex: 1;
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.comment-button {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-bottom: 1rem;
+}
+
+.comment {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+}
+
+.comment-content {
+  background: #f1f1f1;
+  padding: 0.75rem;
+  border-radius: 8px;
+  width: 100%;
+}
+
+.comment-author {
+  font-weight: bold;
+  font-size: 0.95rem;
+}
+
+.comment-time {
+  color: #666;
+  font-size: 0.8rem;
+  margin-left: 0.5rem;
+}
+
+.comment-text {
+  margin: 0.5rem 0;
+}
+
+.comment-actions {
+  font-size: 0.8rem;
+  color: #555;
+}
