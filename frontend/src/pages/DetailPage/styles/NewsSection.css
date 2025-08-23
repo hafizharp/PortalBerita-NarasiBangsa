@@ -1,0 +1,141 @@
+/* Updated NewsSection.css */
+.news-section {
+  width: 100%;
+  padding: 2rem 3rem;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #333333;
+  box-sizing: border-box;
+}
+
+.loading-text {
+  text-align: center;
+  color: #666666;
+  font-size: 1.2rem;
+  padding: 2rem;
+}
+
+.news-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: #666666;
+  margin-bottom: 1rem;
+}
+
+.news-category {
+  color: #0066cc;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  background-color: #f0f7ff;
+  border-radius: 4px;
+}
+
+.dot {
+  color: #cccccc;
+}
+
+.news-title {
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 1rem 0;
+  color: #222222;
+}
+
+.news-author {
+  font-size: 1rem;
+  color: #666666;
+  margin-bottom: 1.5rem;
+  font-style: italic;
+}
+
+.news-image-container {
+  margin: 1.5rem 0;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.news-image {
+  width: 100%;
+  height: auto;
+  max-height: 600px;
+  min-height: 320px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.news-image:hover {
+  transform: scale(1.01);
+}
+
+.news-body {
+  margin: 2rem 0;
+  line-height: 1.6;
+}
+
+.news-subheading {
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: #222222;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.news-summary {
+  font-size: 1.15rem;
+  color: #444444;
+  line-height: 1.7;
+  text-align: justify;
+}
+
+/* Responsive adjustments */
+@media (max-width: 992px) {
+  .news-section {
+    padding: 1.5rem 2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .news-section {
+    padding: 1rem 1.5rem;
+  }
+
+  .news-title {
+    font-size: 1.6rem;
+  }
+
+  .news-image {
+    max-height: 420px;
+    min-height: 250px;
+  }
+}
+
+@media (max-width: 480px) {
+  .news-section {
+    padding: 1rem;
+  }
+
+  .news-title {
+    font-size: 1.4rem;
+  }
+
+  .news-image {
+    max-height: 320px;
+    min-height: 200px;
+  }
+
+  .news-summary {
+    font-size: 1rem;
+  }
+}

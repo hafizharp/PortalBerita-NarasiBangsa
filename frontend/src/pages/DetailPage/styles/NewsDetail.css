@@ -1,0 +1,12 @@
+.news-detail-layout {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #fdfdfd;
+  color: #333;
+  min-height: 100vh;
+}
+
+.news-content {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem;
+}

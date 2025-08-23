@@ -1,0 +1,277 @@
+/* Sidebar.css */
+.sidebar {
+  width: 250px;
+  padding: 1.5rem;
+  background-color: #ffffff; /* Warna latar belakang sidebar */
+  border-right: 1px solid #eee;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: none; /* Menghapus bayangan */
+  position: relative;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: bold;
+  font-size: 1.2rem;
+  color: #1e40af;
+  margin-bottom: 2rem;
+}
+
+.logo-icon {
+  font-size: 1.5rem;
+}
+
+.sidebar-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  flex-grow: 1;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #374151;
+  font-size: 0.95rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.sidebar-item a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: inherit;
+  text-decoration: none;
+  width: 100%;
+}
+
+.sidebar-item:hover {
+  background-color: transparent; /* Tidak ada perubahan latar belakang saat hover */
+  color: #2563eb; /* Warna teks saat hover */
+}
+
+.sidebar-item.active {
+  background-color: transparent; /* Mengubah warna latar belakang untuk item aktif menjadi transparan */
+  color: #000000; /* Warna teks untuk item aktif */
+  font-weight: 500;
+}
+
+.sidebar-icon {
+  font-size: 1rem;
+}
+
+.sidebar-text {
+  font-size: 0.95rem;
+}
+
+/* === SUBMENU === */
+.sidebar-item.with-submenu {
+  position: relative;
+}
+
+.sidebar-item.with-submenu:hover > .sub-menu,
+.user-dropdown-wrapper:hover > .sidebar-item .user-menu {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.sub-menu,
+.user-menu {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  margin-left: 0.5rem;
+  background-color: #f5f8ff;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  z-index: 100;
+  padding: 0.5rem 0;
+  min-width: 160px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(10px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+}
+
+.sub-menu li,
+.user-menu li {
+  padding: 0.6rem 1rem;
+  color: #111827;
+  font-weight: 500;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: background-color 0.2s ease;
+}
+
+.sub-menu li:hover,
+.user-menu li:hover {
+  background-color: #e0e7ff;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.sub-menu li a,
+.user-menu li a {
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 0.4rem;
+}
+
+/* === USER DROPDOWN WRAPPER (BOTTOM LEFT) === */
+.user-dropdown-wrapper {
+  position: absolute;
+  bottom: 1rem;
+  left: 1.5rem;
+}
+
+/* === LOGIN LINK === */
+.login-link {
+  margin-top: auto;
+}
+
+/* === LOGOUT MODAL === */
+.logout-confirm {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  padding: 1rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  z-index: 100;
+  width: 210px;
+}
+
+.logout-confirm p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #374151;
+  font-weight: 500;
+}
+
+.logout-buttons {
+  margin-top: 0.8rem;
+  display: flex;
+  justify-content: space-between;
+}
+
+.logout-buttons button {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background-color 0.2s ease;
+}
+
+.logout-buttons button:first-child {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.logout-buttons button:last-child {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+
+.logout-buttons button:hover:first-child {
+  background-color: #1d4ed8;
+}
+
+.logout-buttons button:hover:last-child {
+  background-color: #e5e7eb;
+}
+
+/* === MODAL OVERLAY === */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.modal {
+  background-color: #1e3a8a;
+  color: white;
+  padding: 2rem;
+  width: 90%;
+  max-width: 400px;
+  border-radius: 16px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+  text-align: center;
+}
+
+.modal-header .modal-icon {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+}
+
+.modal-title {
+  font-size: 1.2rem;
+  margin-bottom: 0.8rem;
+}
+
+.modal-desc {
+  font-size: 0.9rem;
+  color: #ffffff;
+  margin-bottom: 1.5rem;
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.btn-logout {
+  background-color: #e5e7eb;
+  color: black;
+  border: none;
+  padding: 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-logout:hover {
+  background-color: #d1d5db;
+}
+
+.btn-cancel {
+  background-color: transparent;
+  border: 1px solid #4b5563;
+  color: #ffffff;
+  padding: 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-cancel:hover {
+  background-color: #1f2937;
+}
