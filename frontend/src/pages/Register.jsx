@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaUser, FaEnvelope, FaPhone, FaLock, FaCalendarAlt } from "react-icons/fa";
+import config from "../config";
 
 function Register() {
   const [form, setForm] = useState({
@@ -37,7 +38,7 @@ function Register() {
     }
 
     try {
-      const response = await fetch("http://localhost:3000/api/auth/register", {
+      const response = await fetch(`${config.API_BASE_URL}/api/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -106,7 +107,6 @@ function Register() {
           {/* Name Field */}
           <div style={{ marginBottom: "1.25rem" }}>
             <label style={{
-              display: "block",
               marginBottom: "0.5rem",
               fontSize: "0.875rem",
               color: "#334155",
@@ -144,7 +144,6 @@ function Register() {
           {/* Email Field */}
           <div style={{ marginBottom: "1.25rem" }}>
             <label style={{
-              display: "block",
               marginBottom: "0.5rem",
               fontSize: "0.875rem",
               color: "#334155",
@@ -182,7 +181,6 @@ function Register() {
           {/* Phone Field */}
           <div style={{ marginBottom: "1.25rem" }}>
             <label style={{
-              display: "block",
               marginBottom: "0.5rem",
               fontSize: "0.875rem",
               color: "#334155",
@@ -220,7 +218,6 @@ function Register() {
           {/* Password Field */}
           <div style={{ marginBottom: "1.25rem" }}>
             <label style={{
-              display: "block",
               marginBottom: "0.5rem",
               fontSize: "0.875rem",
               color: "#334155",
@@ -283,7 +280,6 @@ function Register() {
           {/* Confirm Password Field */}
           <div style={{ marginBottom: "1.25rem" }}>
             <label style={{
-              display: "block",
               marginBottom: "0.5rem",
               fontSize: "0.875rem",
               color: "#334155",
@@ -346,7 +342,6 @@ function Register() {
           {/* Birth Date Field */}
           <div style={{ marginBottom: "1.25rem" }}>
             <label style={{
-              display: "block",
               marginBottom: "0.5rem",
               fontSize: "0.875rem",
               color: "#334155",
@@ -437,7 +432,6 @@ function Register() {
               alignItems: "center",
               gap: "0.5rem",
               backgroundColor: isLoading ? '#a5b4fc' : '#4f46e5',
-              cursor: isLoading ? 'not-allowed' : 'pointer'
             }}
             disabled={isLoading}
           >

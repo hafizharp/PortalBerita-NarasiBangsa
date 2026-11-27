@@ -39,7 +39,7 @@ router.get("/users", async (req, res) => {
 
     res.json({ users, total });
   } catch (error) {
-    console.error(error);
+    console.error("User request failed:", error.code || error.name || "InternalError");
     res.status(500).json({ message: "Failed to fetch users" });
   }
 });
@@ -61,7 +61,7 @@ router.put("/users/:id", async (req, res) => {
 
     res.json({ message: "User updated successfully" });
   } catch (error) {
-    console.error(error);
+    console.error("User request failed:", error.code || error.name || "InternalError");
     res.status(500).json({ message: "Failed to update user" });
   }
 });
@@ -78,7 +78,7 @@ router.delete("/users/:id", async (req, res) => {
 
     res.json({ message: "User deleted successfully" });
   } catch (error) {
-    console.error(error);
+    console.error("User request failed:", error.code || error.name || "InternalError");
     res.status(500).json({ message: "Failed to delete user" });
   }
 });

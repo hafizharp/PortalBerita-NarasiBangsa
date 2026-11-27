@@ -3,8 +3,6 @@ import { FaHeart, FaRegHeart, FaBookmark, FaRegBookmark, FaEye } from "react-ico
 import "./styles/ActionButton.css";
 
 function ActionButton({
-  newsId,
-  userId,
   isLiked,
   isBookmarked,
   likeCount,

@@ -8,24 +8,22 @@ function BookmarkPage() {
   const [bookmarks, setBookmarks] = useState([]);
   const [error, setError] = useState(null);
 
-  // Ambil token dan userId dari storage
   const token = localStorage.getItem("token") || sessionStorage.getItem("token");
-  const userId = localStorage.getItem("userId") || sessionStorage.getItem("userId");
 
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!token || !userId) {
+    if (!token) {
       alert("Silakan login untuk melihat bookmark.");
       navigate("/login");
       return;
     }
 
     // Fetch data bookmark
-    fetch(`${config.API_BASE_URL}/api/bookmarks/${userId}`, {
-      // headers: {
-      //   Authorization: `Bearer ${token}`, // Menambahkan token ke header untuk autentikasi
-      // },
+    fetch(`${config.API_BASE_URL}/api/bookmarks`, {
+      headers: {
+        Authorization: "Bearer " + token,
+      },
     })
       .then((res) => {
         if (!res.ok) throw new Error("Gagal mengambil data bookmark");
@@ -39,7 +37,7 @@ function BookmarkPage() {
         console.error("❌ Gagal ambil bookmark:", err);
         setError("Gagal mengambil data bookmark.");
       });
-  }, [token, userId, navigate]);
+  }, [token, navigate]);
 
   return (
     <div className="bookmarks-page" style={{ backgroundColor: "#f8f9fb", minHeight: "100vh" }}>

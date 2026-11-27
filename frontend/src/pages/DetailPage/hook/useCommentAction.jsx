@@ -1,26 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import config from '../../../config';
 
-const useCommentAction = (newsId, userId) => {
+const useCommentAction = (newsId) => {
+  const token = localStorage.getItem("token") || sessionStorage.getItem("token");
   const [comments, setComments] = useState([]);
   const [commentText, setCommentText] = useState("");
-  const [username, setUsername] = useState("");
   const [role, setRole] = useState("");
 
-  // Fetching comments, username, and role
-  useEffect(() => {
-    const storedRole = localStorage.getItem("role") || sessionStorage.getItem("role");
-    const storedUsername = localStorage.getItem("username") || sessionStorage.getItem("username");
-
-    if (storedRole) setRole(storedRole);
-    if (storedUsername) setUsername(storedUsername);
-
-    fetchComments();
-  }, [newsId]);
-
   // Fetch comments for a specific news article
-  const fetchComments = async () => {
+  const fetchComments = useCallback(async () => {
     try {
       const res = await axios.get(`${config.API_BASE_URL}/api/comments/news/${newsId}`);
       const data = res.data;
@@ -38,16 +27,24 @@ const useCommentAction = (newsId, userId) => {
       console.error("Gagal mengambil komentar:", err);
       alert("Gagal mengambil komentar");
     }
-  };
+  }, [newsId]);
+
+  useEffect(() => {
+    const storedRole = localStorage.getItem("role") || sessionStorage.getItem("role");
+    if (storedRole) setRole(storedRole);
+
+    fetchComments();
+  }, [fetchComments]);
 
   // Handle comment submission
   const handleCommentSubmit = async () => {
     if (!commentText.trim()) return;
     try {
-      await axios.post(`${config.API_BASE_URL}/api/comments/news/${newsId}`, {
-        username: username, // Pass the actual username
-        comment: commentText
-      });
+      await axios.post(
+        `${config.API_BASE_URL}/api/comments/news/${newsId}`,
+        { comment: commentText },
+        { headers: { Authorization: "Bearer " + token } }
+      );
       setCommentText("");  // Reset the comment input field
       alert("Komentar berhasil dikirim");
       fetchComments();  // Refresh comments after submission

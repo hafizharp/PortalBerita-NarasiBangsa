@@ -15,6 +15,7 @@ export default function EditArticle() {
     image: null,
     imagePreview: null,
   });
+  const token = localStorage.getItem("token") || sessionStorage.getItem("token");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -24,7 +25,9 @@ export default function EditArticle() {
     const fetchArticle = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`${config.API_BASE_URL}/api/author/author/news/${id}`);
+        const res = await fetch(`${config.API_BASE_URL}/api/author/author/news/${id}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         if (!res.ok) throw new Error(`Fetch failed ${res.status}`);
 
         const json = await res.json();
@@ -57,7 +60,7 @@ export default function EditArticle() {
         URL.revokeObjectURL(formData.imagePreview);
       }
     };
-  }, [id, formData.imagePreview]);
+  }, [id, formData.imagePreview, token]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -92,6 +95,7 @@ export default function EditArticle() {
 
       const res = await fetch(`${config.API_BASE_URL}/api/author/author/news/${id}/status`, {
         method: "PUT",
+        headers: { Authorization: `Bearer ${token}` },
         body: fd,
       });
 

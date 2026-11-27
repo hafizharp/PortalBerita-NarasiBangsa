@@ -2,13 +2,14 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import config from "../config";
 
 function Olahraga() {
   const [sportsNewsList, setSportsNewsList] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("http://localhost:3000/api/news/category/Olahraga")
+    fetch(`${config.API_BASE_URL}/api/news/category/Olahraga`)
       .then((res) => res.json())
       .then((data) => {
         setSportsNewsList(data);

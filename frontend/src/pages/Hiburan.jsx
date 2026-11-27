@@ -2,13 +2,14 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import config from "../config";
 
 function Hiburan() {
   const [entertainmentNewsList, setEntertainmentNewsList] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("http://localhost:3000/api/news/category/Hiburan")
+    fetch(`${config.API_BASE_URL}/api/news/category/Hiburan`)
       .then((res) => res.json())
       .then((data) => {
         setEntertainmentNewsList(data);

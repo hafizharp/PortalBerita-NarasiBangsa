@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Sidebar from "./AdminSidebar";
+import config from "../../config";
 import {
   FiSearch,
   FiFileText,
@@ -12,9 +13,11 @@ import {
   FiMessageSquare,
 } from "react-icons/fi";
 
-const API_BASE = "http://localhost:3000/api/admin";
+const API_BASE = `${config.API_BASE_URL}/api/admin`;
 
 const Articles = () => {
+  const token = localStorage.getItem("token") || sessionStorage.getItem("token");
+  const authHeaders = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
   const [articles, setArticles] = useState([]);
   const [articleStats, setArticleStats] = useState({
     totalArticles: 0,
@@ -46,7 +49,9 @@ const Articles = () => {
   useEffect(() => {
     const fetchArticles = async () => {
       try {
-        const res = await fetch(`${API_BASE}/articles`);
+        const res = await fetch(`${API_BASE}/articles`, {
+          headers: authHeaders,
+        });
         const data = await res.json();
         if (data.success) {
           setArticles(data.data);
@@ -58,7 +63,9 @@ const Articles = () => {
 
     const fetchStats = async () => {
       try {
-        const res = await fetch(`${API_BASE}/articles/stats`);
+        const res = await fetch(`${API_BASE}/articles/stats`, {
+          headers: authHeaders,
+        });
         const data = await res.json();
         if (data.success) {
           setArticleStats(data.stats);
@@ -70,7 +77,7 @@ const Articles = () => {
 
     fetchArticles();
     fetchStats();
-  }, []);
+  }, [authHeaders]);
 
   // 🔹 Delete article ke backend
   const handleDelete = async (id) => {
@@ -78,7 +85,8 @@ const Articles = () => {
     try {
       const res = await fetch(`${API_BASE}/articles/${id}`, {
         method: "DELETE",
-      });
+                headers: authHeaders,
+              });
       const data = await res.json();
       if (data.success) {
         setArticles((prev) => prev.filter((a) => a.id !== id));
@@ -99,7 +107,7 @@ const Articles = () => {
     try {
       const res = await fetch(`${API_BASE}/articles/${id}/category`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeaders },
         body: JSON.stringify({ category: newCategory }),
       });
       const data = await res.json();
@@ -121,7 +129,7 @@ const Articles = () => {
     try {
       const res = await fetch(`${API_BASE}/articles/${id}/status`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeaders },
         body: JSON.stringify({ status: newStatus }),
       });
       const data = await res.json();

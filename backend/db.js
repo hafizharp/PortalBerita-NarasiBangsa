@@ -18,7 +18,7 @@ pool
     conn.release();
   })
   .catch((err) => {
-    console.error("❌ Database connection failed:", err);
+    console.error("❌ Database connection failed:", err.code || err.name || "InternalError");
   });
 
 module.exports = pool;

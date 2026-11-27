@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { FaSignOutAlt } from "react-icons/fa";
 import AdminSidebar from "./AdminSidebar";  // Change the sidebar to Admin's
 import config from "../../config";
+import { clearStoredSession } from "../../auth";
 
 const AdminProfile = () => {
   const [userData, setUserData] = useState({
@@ -57,8 +58,7 @@ const AdminProfile = () => {
   }, [token]);
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    sessionStorage.removeItem("token");
+    clearStoredSession();
     window.location.href = "/";  // Redirect to login page
   };
 

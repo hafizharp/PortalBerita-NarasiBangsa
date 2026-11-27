@@ -3,10 +3,10 @@ import axios from "axios";
 import ActionButton from "./ActionButton";
 import { useNewsAction } from "./hook/useNewsAction";
 import "./styles/NewsSection.css";
+import config from "../../config";
 
 function NewsSection({ newsId }) {
   const [news, setNews] = useState(null);
-  const [role, setRole] = useState("");
 
   const userId =
     sessionStorage.getItem("userId") || localStorage.getItem("userId");
@@ -24,12 +24,12 @@ function NewsSection({ newsId }) {
   useEffect(() => {
     const storedRole =
       sessionStorage.getItem("role") || localStorage.getItem("role");
-    if (storedRole) setRole(storedRole);
+    void storedRole;
 
     const fetchNews = async () => {
       try {
         const res = await axios.get(
-          `http://localhost:3000/api/news/news/${newsId}`
+          `${config.API_BASE_URL}/api/news/news/${newsId}`
         );
         if (res.data.success) {
           setNews(res.data.data);
@@ -45,7 +45,7 @@ function NewsSection({ newsId }) {
     if (newsId && userId) {
       fetchNewsStatus(); // ambil status like/bookmark/view
     }
-  }, [newsId, userId]);
+  }, [newsId, userId, fetchNewsStatus]);
 
   // MEREKAM VIEW hanya dari NewsSection (tidak di hook lagi)
   useEffect(() => {
@@ -53,7 +53,7 @@ function NewsSection({ newsId }) {
       if (!newsId) return;
 
       try {
-        await axios.post(`http://localhost:3000/api/news/${newsId}/view`, {
+        await axios.post(`${config.API_BASE_URL}/api/news/${newsId}/view`, {
           user_id: userId || null,
         });
       } catch (err) {
@@ -61,7 +61,7 @@ function NewsSection({ newsId }) {
       }
     };
     recordView();
-  }, [newsId]);
+  }, [newsId, userId]);
 
   if (!news) return <p className="loading-text">Memuat berita...</p>;
 

@@ -100,11 +100,11 @@ function Profile() {
 }
 
 // Komponen item profil
-function ProfileItem({ icon: Icon, label, value }) {
+function ProfileItem({ icon, label, value }) {
   return (
     <div style={styles.row}>
       <div style={styles.rowIcon}>
-        <Icon />
+        {icon()}
         <span style={styles.label}>{label}</span>
       </div>
       <div style={styles.value}>{value}</div>

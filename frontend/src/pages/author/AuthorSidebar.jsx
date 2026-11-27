@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion as _motion } from 'framer-motion';
 import { FiFileText, FiPieChart, FiUser, FiEdit } from 'react-icons/fi';
 import logo from './logo-narasi.png';
 
@@ -82,21 +82,21 @@ const AuthorSidebar = () => {
 
   return (
     <div style={sidebarStyle}>
-      <motion.div 
+      <_motion.div
         style={logoContainerStyle}
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
       >
-        <img 
-          src={logo} 
-          alt="Author Dashboard Logo" 
+        <img
+          src={logo}
+          alt="Author Dashboard Logo"
           style={logoImageStyle}
         />
         <h2 style={portalTitleStyle}>Author Dashboard</h2>
-      </motion.div>
-      
-      <motion.nav
+      </_motion.div>
+
+      <_motion.nav
         initial="hidden"
         animate="visible"
         variants={containerVariants}
@@ -108,8 +108,8 @@ const AuthorSidebar = () => {
           flexDirection: 'column',
           gap: '4px'
         }}>
-          {menuItems.map((item, index) => (
-            <motion.li 
+          {menuItems.map((item) => (
+            <_motion.li
               key={item.name} 
               style={navItemStyle}
               variants={itemVariants}
@@ -123,10 +123,10 @@ const AuthorSidebar = () => {
                 {item.icon}
                 {item.name}
               </NavLink>
-            </motion.li>
+            </_motion.li>
           ))}
         </ul>
-      </motion.nav>
+      </_motion.nav>
     </div>
   );
 };

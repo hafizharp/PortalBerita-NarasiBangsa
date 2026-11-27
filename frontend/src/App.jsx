@@ -1,5 +1,10 @@
 import React from "react";
 import { Routes, Route } from "react-router-dom";
+import ProtectedRoute from "./components/ProtectedRoute";
+
+const Guard = ({ children, roles }) => (
+  <ProtectedRoute allowedRoles={roles}>{children}</ProtectedRoute>
+);
 
 // Mengimpor halaman
 import Home from "./pages/Home";
@@ -43,20 +48,20 @@ function App() {
       <Route path="/kategori/hiburan" element={<Hiburan />} />
       <Route path="/kategori/kesehatan" element={<Kesehatan />} />
       <Route path="/kategori/ekonomi" element={<Ekonomi />} />
-      <Route path="/profile" element={<Profile />} />
-      <Route path="/bookmarks" element={<Bookmark />} />
+      <Route path="/profile" element={<Guard><Profile /></Guard>} />
+      <Route path="/bookmarks" element={<Guard><Bookmark /></Guard>} />
 
       {/* Rute untuk Admin */}
-      <Route path="/admin/dashboard" element={<Dashboard />} />
-      <Route path="/admin/users" element={<Users />} />
-      <Route path="/admin/articles" element={<Articles />} />
-      <Route path="/admin/profile" element={<AdminProfile />} />
+      <Route path="/admin/dashboard" element={<Guard roles={["admin"]}><Dashboard /></Guard>} />
+      <Route path="/admin/users" element={<Guard roles={["admin"]}><Users /></Guard>} />
+      <Route path="/admin/articles" element={<Guard roles={["admin"]}><Articles /></Guard>} />
+      <Route path="/admin/profile" element={<Guard roles={["admin"]}><AdminProfile /></Guard>} />
       
       {/* Rute untuk Author */}
-      <Route path="/author/create" element={<CreateArticle />} />
-      <Route path="/author/myarticles" element={<MyArticles />} />
-      <Route path="/author/profile" element={<AuthorProfile />} />
-      <Route path="/author/edit/:id" element={<EditArticle />} />
+      <Route path="/author/create" element={<Guard roles={["author"]}><CreateArticle /></Guard>} />
+      <Route path="/author/myarticles" element={<Guard roles={["author"]}><MyArticles /></Guard>} />
+      <Route path="/author/profile" element={<Guard roles={["author"]}><AuthorProfile /></Guard>} />
+      <Route path="/author/edit/:id" element={<Guard roles={["author"]}><EditArticle /></Guard>} />
       {/* Tambahkan rute lain sesuai kebutuhan */}
     </Routes>
   );

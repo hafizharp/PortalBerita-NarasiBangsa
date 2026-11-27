@@ -3,13 +3,13 @@ import { FiSearch } from "react-icons/fi";
 import { FaNewspaper, FaUserCircle, FaBookmark, FaSignOutAlt } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
 import config from "../config";
+import { clearStoredSession, getStoredSession } from "../auth";
 
 function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userName, setUserName] = useState("");
-  const [profileImage, setProfileImage] = useState("");
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isMenuOpen] = useState(false);
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
 
@@ -32,17 +32,16 @@ function Navbar() {
   // Cek login dan fetch profil sekali saat mount
   useEffect(() => {
     let isMounted = true;
-    const token = localStorage.getItem("token") || sessionStorage.getItem("token");
-    const userId = localStorage.getItem("userId") || sessionStorage.getItem("userId");
-
-    if (!token || !userId) {
+    const session = getStoredSession();
+    const token = session?.token;
+    if (!token) {
       setIsLoggedIn(false);
       return;
     }
 
     setIsLoggedIn(true);
 
-    fetch(`${config.API_BASE_URL}/api/profile/${userId}`, {
+    fetch(`${config.API_BASE_URL}/api/profile`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -57,13 +56,12 @@ function Navbar() {
         const imageUrl = data.profileImage
           ? `${config.API_BASE_URL}${data.profileImage}`
           : `${config.API_BASE_URL}/default-avatar.jpg`;
-        setProfileImage(imageUrl);
+        void imageUrl;
       })
       .catch((err) => {
         console.error("Error fetching user profile:", err);
         if (!isMounted) return;
-        localStorage.clear();
-        sessionStorage.clear();
+        clearStoredSession();
         setIsLoggedIn(false);
         navigate("/login");
       });
@@ -74,11 +72,9 @@ function Navbar() {
   }, [navigate]);
 
   const handleLogout = () => {
-    localStorage.clear();
-    sessionStorage.clear();
+    clearStoredSession();
     setIsLoggedIn(false);
     setUserName("");
-    setProfileImage("");
     setShowUserMenu(false);
     navigate("/");
   };

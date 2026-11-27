@@ -1,6 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db');
+const { parsePositiveInt, validateSearchQuery, safeErrorContext } = require('../utils/security');
+
+const ALLOWED_ROLES = ['admin', 'editor', 'author', 'user'];
+const ALLOWED_STATUSES = ['draft', 'pending', 'published', 'rejected'];
+const VALID_CATEGORIES = new Set(['Teknologi', 'Olahraga', 'Ekonomi', 'Kesehatan', 'Politik', 'Hiburan', 'Otomotif']);
 
 // ✅ Statistik Dashboard
 router.get('/stat', async (req, res) => {
@@ -24,7 +29,7 @@ router.get('/stat', async (req, res) => {
       totalComments: comments[0].totalComments
     });
   } catch (error) {
-    console.error(error);
+    console.error('Admin request failed:', safeErrorContext(error));
     res.status(500).json({ message: 'Error fetching dashboard data' });
   }
 });
@@ -44,7 +49,7 @@ router.get('/weekly-readers', async (req, res) => {
 
     res.json(rows);
   } catch (error) {
-    console.error(error);
+    console.error('Admin request failed:', safeErrorContext(error));
     res.status(500).json({ message: 'Error fetching weekly readers data' });
   }
 });
@@ -64,7 +69,7 @@ router.get('/popular-categories', async (req, res) => {
 
     res.json(rows);
   } catch (error) {
-    console.error(error);
+    console.error('Admin request failed:', safeErrorContext(error));
     res.status(500).json({ message: 'Error fetching popular categories data' });
   }
 });
@@ -72,20 +77,29 @@ router.get('/popular-categories', async (req, res) => {
 // ✅ GET Users dengan Pagination, Search, dan Filter Role
 router.get('/users', async (req, res) => {
   try {
-    const { page = 1, limit = 10, role = 'All Roles', search = '' } = req.query;
-    const offset = (page - 1) * limit;
+    const { page = '1', limit = '10', role = 'All Roles', search = '' } = req.query;
+    const pageNumber = parsePositiveInt(page, 100000);
+    const limitNumber = parsePositiveInt(limit, 100);
+    const searchQuery = search === '' ? '' : validateSearchQuery(search);
+    if (!pageNumber || !limitNumber || (search !== '' && !searchQuery)) {
+      return res.status(400).json({ message: 'Invalid pagination or search parameters' });
+    }
+    const offset = (pageNumber - 1) * limitNumber;
 
     let whereClause = 'WHERE 1=1';
     const params = [];
 
     if (role !== 'All Roles') {
+      if (!ALLOWED_ROLES.includes(role)) {
+        return res.status(400).json({ message: 'Invalid role filter' });
+      }
       whereClause += ' AND role = ?';
       params.push(role);
     }
 
     if (search) {
       whereClause += ' AND (username LIKE ? OR email LIKE ?)';
-      params.push(`%${search}%`, `%${search}%`);
+      params.push(`%${searchQuery}%`, `%${searchQuery}%`);
     }
 
     // Ambil total users
@@ -98,13 +112,13 @@ router.get('/users', async (req, res) => {
        FROM users ${whereClause}
        ORDER BY created_at DESC
        LIMIT ? OFFSET ?`,
-      [...params, parseInt(limit), parseInt(offset)]
+      [...params, limitNumber, offset]
     );
 
     res.json({ total, users });
 
   } catch (error) {
-    console.error('Error fetching users:', error);
+    console.error('Error fetching users:', safeErrorContext(error));
     res.status(500).json({ message: 'Error fetching users' });
   }
 });
@@ -113,10 +127,14 @@ router.get('/users', async (req, res) => {
 router.put('/users/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const { role } = req.body;
+    const { role } = req.body || {};
 
-    if (!role) {
+    if (!parsePositiveInt(id) || !role) {
       return res.status(400).json({ message: 'Role is required' });
+    }
+
+    if (!ALLOWED_ROLES.includes(role)) {
+      return res.status(400).json({ message: 'Invalid role' });
     }
 
     const [result] = await pool.query(
@@ -130,7 +148,7 @@ router.put('/users/:id', async (req, res) => {
 
     res.json({ message: 'User role updated successfully' });
   } catch (error) {
-    console.error('Error updating user:', error);
+    console.error('Error updating user:', safeErrorContext(error));
     res.status(500).json({ message: 'Error updating user' });
   }
 });
@@ -148,7 +166,7 @@ router.delete('/users/:id', async (req, res) => {
 
     res.json({ message: 'User deleted successfully' });
   } catch (error) {
-    console.error('Error deleting user:', error);
+    console.error('Error deleting user:', safeErrorContext(error));
     res.status(500).json({ message: 'Error deleting user' });
   }
 });
@@ -170,57 +188,108 @@ router.get("/articles", async (req, res) => {
 
     res.json({ success: true, data: rows });
   } catch (err) {
-    console.error("Error fetching articles:", err);
+    console.error("Error fetching articles:", safeErrorContext(err));
     res.status(500).json({ message: "Failed to fetch articles" });
   }
 });
 
 // PUT /api/admin/articles/:id/category
 router.put("/articles/:id/category", async (req, res) => {
+  const articleId = parsePositiveInt(req.params.id);
+  const { category } = req.body || {};
+
+  if (!articleId) {
+    return res.status(400).json({ message: "Invalid article ID" });
+  }
+  if (typeof category !== "string" || !VALID_CATEGORIES.has(category)) {
+    return res.status(400).json({ message: "Invalid category" });
+  }
+
   try {
-    const { id } = req.params;
-    const { category } = req.body;
-
-    if (!category) {
-      return res.status(400).json({ message: "Category is required" });
+    const [result] = await pool.query(
+      "UPDATE news SET category = ? WHERE id = ?",
+      [category, articleId]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "Article not found" });
     }
-
-    await pool.query("UPDATE news SET category = ? WHERE id = ?", [category, id]);
-
     res.json({ success: true, message: "Category updated successfully" });
   } catch (err) {
-    console.error("Error updating category:", err);
+    console.error("Error updating category:", safeErrorContext(err));
     res.status(500).json({ message: "Failed to update category" });
   }
 });
 
 // PUT update status artikel
 router.put("/articles/:id/status", async (req, res) => {
-  const { id } = req.params;
-  const { status } = req.body;
+  const articleId = parsePositiveInt(req.params.id);
+  const { status } = req.body || {};
+  if (!articleId) {
+    return res.status(400).json({ success: false, message: "Invalid article ID" });
+  }
+  if (!ALLOWED_STATUSES.includes(status)) {
+    return res.status(400).json({ success: false, message: "Invalid status" });
+  }
   try {
-    await pool.query("UPDATE news SET status = ? WHERE id = ?", [status, id]);
+    const [result] = await pool.query(
+      "UPDATE news SET status = ? WHERE id = ?",
+      [status, articleId]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ success: false, message: "Article not found" });
+    }
     res.json({ success: true, message: "Status updated successfully" });
   } catch (err) {
-    console.error("Error updating status:", err);
+    console.error("Error updating status:", safeErrorContext(err));
     res.status(500).json({ success: false, message: "Failed to update status" });
   }
 });
 
 // DELETE /api/admin/articles/:id
 router.delete("/articles/:id", async (req, res) => {
-  const { id } = req.params;
+  const articleId = parsePositiveInt(req.params.id);
+  if (!articleId) {
+    return res.status(400).json({ success: false, message: "Invalid article ID" });
+  }
+
+  let connection = null;
+  let transactionStarted = false;
   try {
-    // hapus views terkait dulu
-    await pool.query("DELETE FROM views WHERE news_id = ?", [id]);
+    connection = await pool.getConnection();
+    await connection.beginTransaction();
+    transactionStarted = true;
 
-    // baru hapus artikel
-    await pool.query("DELETE FROM news WHERE id = ?", [id]);
+    const [articleRows] = await connection.query(
+      "SELECT id FROM news WHERE id = ? FOR UPDATE",
+      [articleId]
+    );
+    if (articleRows.length === 0) {
+      await connection.rollback();
+      transactionStarted = false;
+      return res.status(404).json({ success: false, message: "Article not found" });
+    }
 
-    res.json({ success: true, message: "Article deleted successfully" });
+    await connection.query("DELETE FROM views WHERE news_id = ?", [articleId]);
+    const [result] = await connection.query("DELETE FROM news WHERE id = ?", [articleId]);
+    if (result.affectedRows !== 1) {
+      throw new Error("Article deletion affected unexpected row count");
+    }
+
+    await connection.commit();
+    transactionStarted = false;
+    return res.json({ success: true, message: "Article deleted successfully" });
   } catch (err) {
-    console.error("Error deleting article:", err);
-    res.status(500).json({ success: false, message: "Failed to delete article" });
+    if (transactionStarted) {
+      try {
+        await connection.rollback();
+      } catch (rollbackErr) {
+        console.error("Error rolling back article deletion:", safeErrorContext(rollbackErr));
+      }
+    }
+    console.error("Error deleting article:", safeErrorContext(err));
+    return res.status(500).json({ success: false, message: "Failed to delete article" });
+  } finally {
+    if (connection) connection.release();
   }
 });
 
@@ -243,7 +312,7 @@ router.get("/articles/stats", async (req, res) => {
       },
     });
   } catch (err) {
-    console.error("Error fetching stats:", err);
+    console.error("Error fetching stats:", safeErrorContext(err));
     res.status(500).json({ message: "Failed to fetch stats" });
   }
 });

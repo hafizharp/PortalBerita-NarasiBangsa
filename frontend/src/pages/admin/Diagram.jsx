@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
+import config from "../../config";
 
 const DashboardStats = () => {
+  const token = localStorage.getItem("token") || sessionStorage.getItem("token");
   const [weeklyReaderData, setWeeklyReaderData] = useState([]);
   const [categoryData, setCategoryData] = useState([]);
 
@@ -10,14 +12,18 @@ const DashboardStats = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const weeklyRes = await fetch('http://localhost:3000/api/admin/weekly-readers');
+        const weeklyRes = await fetch(`${config.API_BASE_URL}/api/admin/weekly-readers`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         const weeklyData = await weeklyRes.json();
         setWeeklyReaderData(weeklyData.map(item => ({
           day: convertDayName(item.day),
           readers: item.readers
         })));
 
-        const categoryRes = await fetch('http://localhost:3000/api/admin/popular-categories');
+        const categoryRes = await fetch(`${config.API_BASE_URL}/api/admin/popular-categories`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         const categoryJson = await categoryRes.json();
         setCategoryData(categoryJson);
       } catch (error) {
@@ -26,7 +32,7 @@ const DashboardStats = () => {
     };
 
     fetchData();
-  }, []);
+  }, [token]);
 
   // Konversi nama hari ke bahasa Indonesia
   const convertDayName = (day) => {

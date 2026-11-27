@@ -4,7 +4,7 @@ import AuthorSidebar from "./AuthorSidebar";
 import config from "../../config";
 
 function CreateBerita() {
-  const userId = localStorage.getItem("userId") || sessionStorage.getItem("userId");
+  const token = localStorage.getItem("token") || sessionStorage.getItem("token");
   
   const [formData, setFormData] = useState({
     title: "",
@@ -46,13 +46,13 @@ function CreateBerita() {
     formDataToSend.append("title", formData.title);
     formDataToSend.append("summary", formData.description);
     formDataToSend.append("category", formData.category);
-    formDataToSend.append("author_id", userId); // Ganti dengan ID author dari login
     formDataToSend.append("status", status);
     formDataToSend.append("image", formData.image);
 
     try {
       const response = await fetch(`${config.API_BASE_URL}/api/author/author/news`, {
         method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
         body: formDataToSend,
       });
 

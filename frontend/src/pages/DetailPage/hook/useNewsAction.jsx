@@ -1,7 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import config from '../../../config';
 
 const useNewsAction = (news_id, user_id) => {
+  const token = localStorage.getItem("token") || sessionStorage.getItem("token");
+  const authHeaders = useMemo(
+    () => (token ? { Authorization: "Bearer " + token } : {}),
+    [token]
+  );
   const [isLiked, setIsLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
   const [isBookmarked, setIsBookmarked] = useState(false);
@@ -9,13 +14,13 @@ const useNewsAction = (news_id, user_id) => {
   const [news, setNews] = useState(null);
 
   // Fungsi untuk fetch status berita
-  const fetchNewsStatus = async () => {
+  const fetchNewsStatus = useCallback(async () => {
     try {
       const [likeRes, bookmarkRes, newsRes] = await Promise.all([
         // Fetch untuk status like
-        fetch(`${config.API_BASE_URL}/api/news/${news_id}/likes/${user_id}`).then(res => res.json()).catch(() => ({ liked: false })),
+        fetch(`${config.API_BASE_URL}/api/news/${news_id}/likes`, { headers: authHeaders }).then(res => res.json()).catch(() => ({ liked: false })),
         // Fetch untuk status bookmark
-        fetch(`${config.API_BASE_URL}/api/news/${news_id}/bookmarks/${user_id}`).then(res => res.json()).catch(() => ({ bookmarked: false })),
+        fetch(`${config.API_BASE_URL}/api/news/${news_id}/bookmarks`, { headers: authHeaders }).then(res => res.json()).catch(() => ({ bookmarked: false })),
         // Fetch untuk berita
         fetch(`${config.API_BASE_URL}/api/news/${news_id}`).then(res => res.json()),
       ]);
@@ -34,7 +39,7 @@ const useNewsAction = (news_id, user_id) => {
     } catch (err) {
       console.error('Error fetching news status:', err);
     }
-  };
+  }, [news_id, user_id, authHeaders]);
 
   // Fungsi untuk toggle like, hanya untuk user yang sudah login
   const toggleLike = async () => {
@@ -46,8 +51,8 @@ const useNewsAction = (news_id, user_id) => {
     try {
       const res = await fetch(`${config.API_BASE_URL}/api/news/${news_id}/like`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_id }),
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
+        body: JSON.stringify({}),
       });
 
       const data = await res.json();
@@ -71,8 +76,8 @@ const useNewsAction = (news_id, user_id) => {
     try {
       const res = await fetch(`${config.API_BASE_URL}/api/news/${news_id}/bookmark`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_id }),
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
+        body: JSON.stringify({}),
       });
 
       const data = await res.json();
@@ -89,7 +94,7 @@ const useNewsAction = (news_id, user_id) => {
     if (news_id) {
       fetchNewsStatus();
     }
-  }, [news_id, user_id]);
+  }, [news_id, user_id, fetchNewsStatus]);
 
   return {
     news,

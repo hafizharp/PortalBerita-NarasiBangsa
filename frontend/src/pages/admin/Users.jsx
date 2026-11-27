@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Sidebar from "./AdminSidebar";
 import config from "../../config";
 
@@ -34,6 +34,9 @@ const Users = () => {
     authors: 0,
   });
 
+  const token = localStorage.getItem("token") || sessionStorage.getItem("token");
+  const authHeaders = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
+
   // Fetch users dari backend
   useEffect(() => {
     const fetchUsers = async () => {
@@ -45,7 +48,9 @@ const Users = () => {
           search: search,
         });
 
-        const res = await fetch(`${config.API_BASE_URL}/api/admin/users?${query}`);
+        const res = await fetch(`${config.API_BASE_URL}/api/admin/users?${query}`, {
+          headers: authHeaders,
+        });
         const data = await res.json();
         setUsers(data.users);
         setTotalUsers(data.total);
@@ -67,14 +72,15 @@ const Users = () => {
     };
 
     fetchUsers();
-  }, [currentPage, roleFilter, search]);
+  }, [currentPage, roleFilter, search, authHeaders]);
 
   // Delete user
   const handleDelete = async (id) => {
     try {
       await fetch(`${config.API_BASE_URL}/api/admin/users/${id}`, {
         method: "DELETE",
-      });
+                headers: authHeaders,
+              });
       setUsers(users.filter((user) => user.id !== id));
       setTotalUsers((prev) => prev - 1);
     } catch (error) {
@@ -92,7 +98,7 @@ const Users = () => {
     try {
       await fetch(`${config.API_BASE_URL}/api/admin/users/${id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeaders },
         body: JSON.stringify({ role: editedRole }),
       });
 

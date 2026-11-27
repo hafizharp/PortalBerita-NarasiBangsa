@@ -10,6 +10,7 @@ const MyArticles = () => {
   const [totalArticles, setTotalArticles] = useState(0);
   const [imageErrors, setImageErrors] = useState({});
   const articlesPerPage = 5;
+  const token = localStorage.getItem("token") || sessionStorage.getItem("token");
 
   // Fetch articles from backend API
   useEffect(() => {
@@ -20,7 +21,8 @@ const MyArticles = () => {
           : `?filter=${filter}&page=${currentPage}&limit=${articlesPerPage}`;
       try {
         const response = await fetch(
-          `${config.API_BASE_URL}/api/author/author/news${filterParam}`
+          `${config.API_BASE_URL}/api/author/author/news${filterParam}`,
+          { headers: { Authorization: `Bearer ${token}` } }
         );
         if (!response.ok) {
           throw new Error("Failed to fetch articles");
@@ -44,7 +46,7 @@ const MyArticles = () => {
     };
 
     fetchArticles();
-  }, [filter, currentPage]);
+  }, [filter, currentPage, token]);
 
   const totalPages = Math.ceil(totalArticles / articlesPerPage);
 
@@ -54,7 +56,8 @@ const MyArticles = () => {
 
     try {
       const response = await fetch(`${config.API_BASE_URL}/api/author/author/news/${id}`, {
-        method: 'DELETE'
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
       });
 
       if (!response.ok) {
@@ -125,7 +128,7 @@ const MyArticles = () => {
   };
 
   // Generate image URL with proper error handling
-  const getImageUrl = (article) => {
+  const _getImageUrl = (article) => {
     if (imageErrors[article.id]) {
       // Return a working placeholder image
       return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTUwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDE1MCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxNTAiIGhlaWdodD0iMTAwIiBmaWxsPSIjRjdGQUZDIi8+CjxwYXRoIGQ9Ik02MCA0MEg5MFY2MEg2MFY0MFoiIGZpbGw9IiNFMkU4RjAiLz4KPGNPCMZSBIB4MT0iNjAiIHkxPSI0NSIgeDI9IjkwIiB5Mj0iNTUiIHN0cm9rZT0iI0EwQUVDMCIgc3Ryb2tlLXdpZHRoPSIyIi8+Cjx0ZXh0IHg9Ijc1IiB5PSI3NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0EwQUVDMCIgZm9udC1zaXplPSIxMiIgZm9udC1mYW1pbHk9IkFyaWFsIj5ObyBJbWFnZTwvdGV4dD4KPHN2Zz4K';

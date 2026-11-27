@@ -1,21 +1,24 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db');
+const { parsePositiveInt, validateSearchQuery } = require('../utils/security');
 
 // ============================
 // ✅ 1. TRENDING NEWS (Taruh paling atas agar tidak bentrok)
 // ============================
 router.get('/news/trending', async (req, res) => {
-  const { period = 'week', page = 1, limit = 5 } = req.query;
-  const offset = (page - 1) * limit;
+  const { period = 'week', page = '1', limit = '5' } = req.query;
+  const pageNumber = parsePositiveInt(page, 100000);
+  const limitNumber = parsePositiveInt(limit, 100);
 
-  // Validasi parameter
-  if (isNaN(page) || isNaN(limit) || !['week', 'month', 'all'].includes(period)) {
+  if (!pageNumber || !limitNumber || !['week', 'month', 'all'].includes(period)) {
     return res.status(400).json({ 
       success: false,
       message: 'Invalid parameters. Period must be week/month/all, page/limit must be numbers.' 
     });
   }
+
+  const offset = (pageNumber - 1) * limitNumber;
 
   try {
     let dateCondition = '';
@@ -40,7 +43,7 @@ router.get('/news/trending', async (req, res) => {
          CASE WHEN DATEDIFF(NOW(), n.time) < 7 THEN 0.1 ELSE 0 END) DESC,
         n.time DESC
       LIMIT ? OFFSET ?
-    `, [parseInt(limit), parseInt(offset)]);
+    `, [limitNumber, offset]);
 
     const trendingNews = results.map(news => ({
       ...news,
@@ -50,10 +53,10 @@ router.get('/news/trending', async (req, res) => {
     res.json({
       success: true,
       data: trendingNews,
-      meta: { page: parseInt(page), limit: parseInt(limit), period }
+      meta: { page: pageNumber, limit: limitNumber, period }
     });
   } catch (err) {
-    console.error('Error fetching trending news:', err);
+    console.error('Error fetching trending news:', err.code || err.name || 'InternalError');
     res.status(500).json({ 
       success: false,
       message: 'Internal server error',
@@ -67,7 +70,7 @@ router.get('/news/trending', async (req, res) => {
 // ✅ 2. SEARCH NEWS (Taruh sebelum dynamic route)
 // ============================
 router.get('/news/search', async (req, res) => {
-  const query = req.query.q;
+  const query = validateSearchQuery(req.query.q);
   if (!query) return res.status(400).json({ message: 'Search query required' });
 
   try {
@@ -80,7 +83,7 @@ router.get('/news/search', async (req, res) => {
 
     res.json(rows);
   } catch (err) {
-    console.error('Error searching news:', err);
+    console.error('Error searching news:', err.code || err.name || 'InternalError');
     res.status(500).json({ message: 'Search failed' });
   }
 });
@@ -101,7 +104,7 @@ router.get('/news', async (req, res) => {
     `);
     res.json(results);
   } catch (err) {
-    console.error('Error fetching news:', err);
+    console.error('Error fetching news:', err.code || err.name || 'InternalError');
     res.status(500).json({ message: 'Failed to fetch news' });
   }
 });
@@ -110,7 +113,9 @@ router.get('/news', async (req, res) => {
 // ✅ 4. CATEGORY
 // ============================
 router.get('/category/:category', async (req, res) => {
-  const { category } = req.params;
+  const category = req.params.category.trim();
+  const validCategories = new Set(['Teknologi', 'Olahraga', 'Ekonomi', 'Kesehatan', 'Politik', 'Hiburan', 'Otomotif']);
+  if (!validCategories.has(category)) return res.status(400).json({ message: 'Invalid category' });
   try {
     const [results] = await pool.query(`
       SELECT * FROM news 
@@ -120,7 +125,7 @@ router.get('/category/:category', async (req, res) => {
 
     res.json(results);
   } catch (err) {
-    console.error('Error fetching by category:', err);
+    console.error('Error fetching by category:', err.code || err.name || 'InternalError');
     res.status(500).json({ message: 'Failed to fetch category' });
   }
 });
@@ -129,10 +134,14 @@ router.get('/category/:category', async (req, res) => {
 // ✅ 5. GET NEWS BY ID (Taruh paling bawah)
 // ============================
 router.get('/news/:id', async (req, res) => {
-  const { id } = req.params;
+  const id = parsePositiveInt(req.params.id);
+  if (!id) return res.status(400).json({ message: 'Invalid news ID' });
 
   try {
-    const [[newsDetail]] = await pool.query('SELECT * FROM news WHERE id = ?', [id]);
+    const [[newsDetail]] = await pool.query(
+      "SELECT * FROM news WHERE id = ? AND status = 'published'",
+      [id]
+    );
 
     if (!newsDetail) {
       return res.status(404).json({ message: 'News not found' });
@@ -151,7 +160,7 @@ router.get('/news/:id', async (req, res) => {
     });
 
   } catch (err) {
-    console.error('Error fetching news by ID:', err);
+    console.error('Error fetching news by ID:', err.code || err.name || 'InternalError');
     res.status(500).json({ message: 'Failed to fetch news' });
   }
 });

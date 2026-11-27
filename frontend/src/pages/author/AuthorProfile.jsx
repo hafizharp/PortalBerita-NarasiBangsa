@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { FaSignOutAlt } from "react-icons/fa";
 import AuthorSidebar from "./AuthorSidebar";
 import config from "../../config";
+import { clearStoredSession } from "../../auth";
 
 const AuthorProfile = () => {
   const [userData, setUserData] = useState({
@@ -57,8 +58,7 @@ const AuthorProfile = () => {
   }, [token]);
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    sessionStorage.removeItem("token");
+    clearStoredSession();
     window.location.href = "/";
   };
 

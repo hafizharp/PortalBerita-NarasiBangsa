@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { FaFileAlt, FaUsers, FaEye, FaComments } from 'react-icons/fa';
+import config from "../../config";
 
 const DashboardOverview = () => {
+  const token = localStorage.getItem("token") || sessionStorage.getItem("token");
   const [stats, setStats] = useState({
     totalArticles: 0,
     activeUsers: 0,
@@ -13,7 +15,9 @@ const DashboardOverview = () => {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const response = await fetch('http://localhost:3000/api/admin/stat');
+        const response = await fetch(`${config.API_BASE_URL}/api/admin/stat`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         if (!response.ok) {
           throw new Error('Gagal mengambil data');
         }
@@ -25,7 +29,7 @@ const DashboardOverview = () => {
     };
 
     fetchStats();
-  }, []);
+  }, [token]);
 
   const items = [
     { label: "Total Articles", value: stats.totalArticles, icon: <FaFileAlt />, color: "#3B82F6" },

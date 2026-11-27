@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import NewsCard from "../components/NewsCard";
@@ -10,7 +10,7 @@ function Home() {
   const [newsList, setNewsList] = useState([]);
 
   useEffect(() => {
-  fetch("http://localhost:3000/api/news/news")
+  fetch(`${config.API_BASE_URL}/api/news/news`)
     .then((response) => response.json())
     .then((data) => {
       console.log(data);  // Memastikan data yang diterima sesuai
