@@ -102,6 +102,9 @@ const Sidebar = () => {
           <img 
            src={logo} 
            alt="Admin Dashboard Logo" 
+           width={48}
+           height={48}
+           decoding="async"
            style={logoImageStyle}
           />
         </div>

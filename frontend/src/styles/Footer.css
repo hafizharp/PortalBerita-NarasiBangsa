@@ -1,54 +1,51 @@
+@import "./design-tokens.css";
+
 .footer {
-  background-color: #000000; /* Latar belakang putih */
-  color: #ffffff; /* Warna teks gelap */
-  padding: 20px;
+  margin-top: auto;
+  border-top: 3px solid var(--color-editorial-red);
+  background: var(--color-charcoal);
+  color: var(--color-white);
 }
 
 .footer-container {
-  display: flex;
-  justify-content: space-between;
-  max-width: 1200px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+  gap: var(--space-12);
+  max-width: var(--container-width);
   margin: 0 auto;
-  flex-wrap: wrap;
+  padding: var(--space-12) var(--content-gutter);
 }
 
-.footer-info, .footer-links, .footer-social {
-  flex: 1;
-  margin: 10px;
-  min-width: 200px;
+.footer-info,
+.footer-links,
+.footer-social {
+  min-width: 0;
 }
 
-.footer-links ul {
-  list-style: none;
-  padding: 0;
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-white);
+  font-family: var(--font-editorial);
+  font-size: var(--text-2xl);
+  font-weight: 700;
 }
 
-.footer-links li {
-  margin: 5px 0;
-}
+.footer-brand:hover { color: var(--color-white); }
+.footer-brand svg { color: var(--color-editorial-red); }
+.footer-info p,
+.footer-social p { max-width: 34ch; color: #c4beb5; line-height: var(--leading-relaxed); }
+.footer-links h2,
+.footer-social h2 { margin-bottom: var(--space-4); color: var(--color-white); font-size: var(--text-lg); }
+.footer-links h2::after,
+.footer-social h2::after { display: block; width: 2rem; height: 2px; margin-top: var(--space-2); background: var(--color-editorial-red); content: ""; }
+.footer-links ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.footer-links a { color: #c4beb5; }
+.footer-links a:hover { color: var(--color-white); }
+.footer-bottom { padding: var(--space-4) var(--content-gutter); border-top: 1px solid #3d3a37; text-align: center; }
+.footer-bottom p { margin: 0; color: #aaa39a; font-size: var(--text-sm); }
 
-.footer-links a {
-  color: #ffffff; /* Warna tautan gelap */
-  text-decoration: none;
-}
-
-.footer-links a:hover {
-  text-decoration: underline;
-}
-
-.social-icons {
-  display: flex;
-  justify-content: flex-start;
-}
-
-.social-icons a {
-  color: #ffffff; /* Warna ikon sosial gelap */
-  margin: 0 10px;
-  font-size: 20px;
-}
-
-.footer-bottom {
-  text-align: center; /* Rata tengah untuk bagian bawah */
-  margin-top: 20px;
-  font-size: 14px;
+@media (max-width: 700px) {
+  .footer-container { grid-template-columns: 1fr; gap: var(--space-8); padding-top: var(--space-10); padding-bottom: var(--space-10); }
 }

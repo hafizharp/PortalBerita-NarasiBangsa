@@ -2,15 +2,16 @@ import React from "react";
 import { useCommentAction } from "./hook/useCommentAction";
 import "./Styles/CommentSection.css";
 
-function CommentSection({ newsId, userId }) {
+function CommentSection({ newsId, userId, isAuthorView = false }) {
   // Menggunakan hook untuk mengelola logika komentar
   const {
     comments,
     commentText,
     setCommentText,
     handleCommentSubmit,
-    shouldHideComments
-  } = useCommentAction(newsId, userId);
+    shouldHideComments,
+    loadError
+  } = useCommentAction(newsId, userId, isAuthorView);
 
   if (shouldHideComments) {
     return null;
@@ -43,11 +44,25 @@ function CommentSection({ newsId, userId }) {
       {/* Daftar komentar */}
       <div className="comments-list">
         {comments.length === 0 ? (
-          <div className="no-comments">Belum ada komentar.</div>
+          <div className="no-comments">
+            {loadError ? "Komentar belum dapat dimuat." : "Belum ada komentar."}
+          </div>
         ) : (
           comments.map(comment => (
             <div key={comment.id} className="comment">
-              <img className="avatar" src={comment.profileImage} alt={comment.username} />
+              <img
+                className="avatar"
+                src={comment.profileImage}
+                alt={comment.username}
+                loading="lazy"
+                decoding="async"
+                width={44}
+                height={44}
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = "/avatar.png";
+                }}
+              />
               <div className="comment-body">
                 <div className="comment-header">
                   <strong className="comment-author">{comment.username}</strong>

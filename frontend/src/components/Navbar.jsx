@@ -1,15 +1,27 @@
-import React, { useState, useRef, useEffect } from "react";
-import { FiSearch } from "react-icons/fi";
-import { FaNewspaper, FaUserCircle, FaBookmark, FaSignOutAlt } from "react-icons/fa";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { FaBars, FaBookmark, FaNewspaper, FaSearch, FaSignOutAlt, FaTimes, FaUserCircle } from "react-icons/fa";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import config from "../config";
 import { clearStoredSession, getStoredSession } from "../auth";
+import "../styles/Navbar.css";
+
+const categories = [
+  "teknologi",
+  "olahraga",
+  "ekonomi",
+  "otomotif",
+  "kesehatan",
+  "politik",
+  "hiburan",
+];
 
 function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userName, setUserName] = useState("");
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [isMenuOpen] = useState(false);
+  const [userRole, setUserRole] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
 
@@ -40,6 +52,7 @@ function Navbar() {
     }
 
     setIsLoggedIn(true);
+    setUserRole(session.role || "");
 
     fetch(`${config.API_BASE_URL}/api/profile`, {
       headers: {
@@ -73,15 +86,22 @@ function Navbar() {
 
   const handleLogout = () => {
     clearStoredSession();
+
     setIsLoggedIn(false);
     setUserName("");
+    setUserRole("");
     setShowUserMenu(false);
     navigate("/");
   };
 
-  const handleSearch = (e) => {
-    const keyword = e.target.value;
-    console.log("Searching for:", keyword);
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    const keyword = searchQuery.trim();
+    if (!keyword) return;
+
+    navigate(`/search?q=${encodeURIComponent(keyword)}`);
+    setSearchQuery(keyword);
+    closeMenu();
   };
 
   const handleProfileClick = () => {
@@ -94,164 +114,103 @@ function Navbar() {
     setShowUserMenu(false);
   };
 
+  const closeMenu = () => {
+    setIsMenuOpen(false);
+    setShowUserMenu(false);
+  };
+
+  const roleRoute = userRole === "admin" ? "/admin/dashboard" : "/author/myarticles";
+  const roleLabel = userRole === "admin" ? "Dashboard Admin" : "Artikel Saya";
+
   return (
-    <nav
-      className="navbar"
-      style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        backgroundColor: '#ffffff',
-        padding: '16px 24px',
-        borderBottom: '1px solid #e2e8f0',
-        position: 'sticky',
-        top: 0,
-        zIndex: 10,
-        boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-      }}
-    >
-      {/* Logo */}
-      <div className="navbar-left" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-        <Link to="/" className="navbar-logo" style={{ display: 'flex', alignItems: 'center', color: '#1f2937', textDecoration: 'none', fontWeight: 'bold', fontSize: '1.2rem' }}>
-          <FaNewspaper style={{ fontSize: '1.5rem', marginRight: '6px' }} />
-          <span>NarasiBangsa</span>
+    <nav className="navbar" aria-label="Navigasi utama">
+      <div className="navbar-inner">
+        <Link to="/" className="navbar-logo" onClick={closeMenu}>
+          <FaNewspaper className="logo-icon" aria-hidden="true" />
+          <span className="logo-text">Narasi Bangsa</span>
         </Link>
-      </div>
 
-      {/* Menu Tengah */}
-      <div
-        className={`navbar-center ${isMenuOpen ? "active" : ""}`}
-        style={{
-          display: 'flex',
-          gap: '16px',
-          flexDirection: 'row',
-          alignItems: 'center',
-          transition: 'all 0.3s ease-in-out',
-        }}
-      >
-        {["teknologi", "olahraga", "ekonomi", "otomotif", "Kesehatan", "politik", "hiburan"].map((kategori) => (
-          <Link
-            key={kategori}
-            to={`/kategori/${kategori.toLowerCase()}`}
-            style={navbarItemStyle}
-          >
-            {kategori.charAt(0).toUpperCase() + kategori.slice(1)}
-          </Link>
-        ))}
-      </div>
-
-      {/* Search dan Login/Profile */}
-      <div className="navbar-right" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-        <div
-          className="navbar-search"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            backgroundColor: '#f8fafc',
-            padding: '8px 16px',
-            borderRadius: '24px',
-            border: '1px solid #e2e8f0',
-            width: '240px',
-          }}
+        <button
+          type="button"
+          className="navbar-toggle"
+          aria-label={isMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+          aria-expanded={isMenuOpen}
+          onClick={() => setIsMenuOpen((open) => !open)}
         >
-          <FiSearch style={{ marginRight: '8px', color: '#64748b' }} />
-          <input
-            type="text"
-            placeholder="Cari berita..."
-            onChange={handleSearch}
-            style={{
-              border: 'none',
-              outline: 'none',
-              width: '100%',
-              background: 'transparent',
-              fontSize: '0.95rem',
-            }}
-          />
-        </div>
+          {isMenuOpen ? <FaTimes aria-hidden="true" /> : <FaBars aria-hidden="true" />}
+        </button>
 
-        {!isLoggedIn ? (
-          <div style={{ display: 'flex', gap: '10px' }}>
-            <Link to="/login" style={authButtonStyle}>Login</Link>
-            <Link to="/Register" style={authButtonStyle}>Registrasi</Link>
-          </div>
-        ) : (
-          <div className="user-profile" ref={dropdownRef} style={{ position: 'relative' }}>
-            <button
-              onClick={toggleUserMenu}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#1f2937',
-                fontSize: '1.1rem',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-              }}
-            >
-              <FaUserCircle />
-              {userName}
-            </button>
-
-            {showUserMenu && (
-              <div
-                className="user-menu"
-                style={{
-                  position: 'absolute',
-                  top: '120%',
-                  right: 0,
-                  backgroundColor: '#1e293b',
-                  border: '1px solid #334155',
-                  borderRadius: '8px',
-                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
-                  zIndex: 999,
-                  minWidth: '200px',
-                }}
+        <div className={`navbar-content ${isMenuOpen ? "is-open" : ""}`}>
+          <div className="navbar-center">
+            {categories.map((category) => (
+              <NavLink
+                key={category}
+                to={`/kategori/${category}`}
+                className={({ isActive }) => `navbar-item ${isActive ? "is-active" : ""}`}
+                onClick={closeMenu}
               >
-                <div onClick={handleProfileClick} style={userMenuItemStyle}>
-                  <FaUserCircle /> Profil
-                </div>
-                <div onClick={handleBookmarkClick} style={userMenuItemStyle}>
-                  <FaBookmark /> Bookmark
-                </div>
-                <div onClick={handleLogout} style={userMenuItemStyle}>
-                  <FaSignOutAlt /> Logout
-                </div>
+                {category.charAt(0).toUpperCase() + category.slice(1)}
+              </NavLink>
+            ))}
+          </div>
+
+          <div className="navbar-right">
+            <form className="navbar-search" role="search" onSubmit={handleSearchSubmit}>
+              <span className="sr-only">Cari berita</span>
+              <input
+                type="search"
+                placeholder="Cari berita..."
+                aria-label="Cari berita"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              <button type="submit" className="search-submit" aria-label="Jalankan pencarian">
+                <FaSearch aria-hidden="true" />
+              </button>
+            </form>
+
+            {!isLoggedIn ? (
+              <div className="auth-buttons">
+                <Link to="/login" className="navbar-item auth-link" onClick={closeMenu}>Login</Link>
+                <Link to="/register" className="navbar-item auth-link auth-link-primary" onClick={closeMenu}>Registrasi</Link>
+              </div>
+            ) : (
+              <div className="user-profile" ref={dropdownRef}>
+                <button
+                  type="button"
+                  className="profile-button"
+                  aria-expanded={showUserMenu}
+                  onClick={toggleUserMenu}
+                >
+                  <FaUserCircle aria-hidden="true" />
+                  <span>{userName || "User"}</span>
+                </button>
+
+                {showUserMenu && (
+                  <div className="user-menu">
+                    <button type="button" className="user-menu-item" onClick={handleProfileClick}>
+                      <FaUserCircle aria-hidden="true" /> Profil
+                    </button>
+                    <button type="button" className="user-menu-item" onClick={handleBookmarkClick}>
+                      <FaBookmark aria-hidden="true" /> Bookmark
+                    </button>
+                    {userRole === "admin" || userRole === "author" ? (
+                      <Link to={roleRoute} className="user-menu-item" onClick={closeMenu}>
+                        <FaNewspaper aria-hidden="true" /> {roleLabel}
+                      </Link>
+                    ) : null}
+                    <button type="button" className="user-menu-item user-menu-logout" onClick={handleLogout}>
+                      <FaSignOutAlt aria-hidden="true" /> Logout
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
-        )}
+        </div>
       </div>
     </nav>
   );
 }
-
-const navbarItemStyle = {
-  color: '#1f2937',
-  textDecoration: 'none',
-  fontSize: '1rem',
-  padding: '0 12px',
-  borderRadius: '4px',
-  transition: '0.3s',
-};
-
-const authButtonStyle = {
-  color: '#ffffff',
-  backgroundColor: '#334155',
-  padding: '8px 16px',
-  borderRadius: '4px',
-  textDecoration: 'none',
-};
-
-const userMenuItemStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: '10px',
-  padding: '10px 16px',
-  color: '#ffffff',
-  fontSize: '0.95rem',
-  cursor: 'pointer',
-  transition: 'background 0.2s ease',
-};
 
 export default Navbar;

@@ -85,7 +85,7 @@ const MyArticles = () => {
     
     if (article && attempts < 4) { // Try up to 4 different URL patterns
       const possibleUrls = [
-        `${config.API_BASE_URL}/${article.image}`,
+        `${config.API_BASE_URL}${article.image.startsWith('/') ? '' : '/'}${article.image}`,
         `${config.API_BASE_URL}/uploads/${article.image}`,
         `${config.API_BASE_URL}/images/${article.image}`,
         `${config.API_BASE_URL}/public/${article.image}`,
@@ -115,7 +115,7 @@ const MyArticles = () => {
     if (article.image) {
       const attempts = imageAttempts[article.id] || 0;
       const possibleUrls = [
-        `${config.API_BASE_URL}/${article.image}`,
+        `${config.API_BASE_URL}${article.image.startsWith('/') ? '' : '/'}${article.image}`,
         `${config.API_BASE_URL}/uploads/${article.image}`,
         `${config.API_BASE_URL}/images/${article.image}`,
         `${config.API_BASE_URL}/public/${article.image}`,
@@ -143,7 +143,7 @@ const MyArticles = () => {
       
       // Try different common path patterns
       const possibleUrls = [
-        `${config.API_BASE_URL}/${article.image}`, // Standard case
+        `${config.API_BASE_URL}${article.image.startsWith('/') ? '' : '/'}${article.image}`, // Standard case
         `${config.API_BASE_URL}/uploads/${article.image}`, // Common uploads folder
         `${config.API_BASE_URL}/images/${article.image}`, // Common images folder
         `${config.API_BASE_URL}/public/${article.image}`, // Public folder
@@ -373,6 +373,10 @@ const MyArticles = () => {
                   <img
                     src={getImageUrlWithAttempts(article)}
                     alt={article.title}
+                    loading="lazy"
+                    decoding="async"
+                    width={150}
+                    height={100}
                     style={articleImageStyle}
                     onError={() => handleImageError(article.id, getImageUrlWithAttempts(article))}
                     onLoad={() => console.log(`Image loaded successfully for article: ${article.title} - URL: ${getImageUrlWithAttempts(article)}`)}

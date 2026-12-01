@@ -114,7 +114,7 @@ router.get('/news', async (req, res) => {
 // ============================
 router.get('/category/:category', async (req, res) => {
   const category = req.params.category.trim();
-  const validCategories = new Set(['Teknologi', 'Olahraga', 'Ekonomi', 'Kesehatan', 'Politik', 'Hiburan', 'Otomotif']);
+  const validCategories = new Set(['Teknologi', 'Olahraga', 'Ekonomi', 'Kesehatan', 'Politik', 'Hiburan', 'Otomotif', 'Umum']);
   if (!validCategories.has(category)) return res.status(400).json({ message: 'Invalid category' });
   try {
     const [results] = await pool.query(`

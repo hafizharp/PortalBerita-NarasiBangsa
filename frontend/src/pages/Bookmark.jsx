@@ -1,6 +1,4 @@
 import React, { useEffect, useState } from "react";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 import { Link, useNavigate } from "react-router-dom";
 import config from "../config";
 
@@ -41,7 +39,6 @@ function BookmarkPage() {
 
   return (
     <div className="bookmarks-page" style={{ backgroundColor: "#f8f9fb", minHeight: "100vh" }}>
-      <Navbar />
       <main style={{ padding: "2rem", maxWidth: "1200px", margin: "0 auto" }}>
         <h2 style={{ fontSize: "2rem", fontWeight: "800", marginBottom: "2rem", color: "#1f2937" }}>
           📌 Berita yang Disimpan
@@ -70,6 +67,10 @@ function BookmarkPage() {
                 <img
                   src={news.image || "https://via.placeholder.com/500x300?text=No+Image"}
                   alt={news.title}
+                  loading="lazy"
+                  decoding="async"
+                  width={500}
+                  height={300}
                   style={{
                     width: "100%",
                     height: "200px",
@@ -109,7 +110,6 @@ function BookmarkPage() {
           </div>
         )}
       </main>
-      <Footer />
     </div>
   );
 }

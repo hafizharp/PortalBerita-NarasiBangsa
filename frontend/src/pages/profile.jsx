@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 import config from "../config";
 
 function Profile() {
@@ -59,13 +57,12 @@ function Profile() {
 
   return (
     <div style={styles.page}>
-      <Navbar />
       <div style={styles.container}>
         <div style={styles.card}>
 
           {/* Foto Profil */}
           <div style={styles.profileImageWrapper}>
-            <img src={image} alt="Profile" style={styles.profileImage} />
+                <img src={image} alt="Profile" loading="lazy" decoding="async" width={130} height={130} style={styles.profileImage} />
             <label htmlFor="imageUpload" style={styles.uploadLabel}>
               Ganti Foto
             </label>
@@ -94,7 +91,6 @@ function Profile() {
           </Link>
         </div>
       </div>
-      <Footer />
     </div>
   );
 }

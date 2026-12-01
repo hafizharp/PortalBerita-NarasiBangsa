@@ -1,127 +1,97 @@
 #root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+  width: 100%;
+  background: var(--color-warm-paper);
 }
 
 .logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: all 0.3s ease-in-out;
-  filter: brightness(0.9);
+  height: auto;
+  max-height: 4rem;
+  width: auto;
+  transition: opacity var(--transition-fast);
 }
 
 .logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa) brightness(1.2);
-  transform: scale(1.05);
-}
-
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa) brightness(1.2);
-}
-
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg) scale(1);
-  }
-  to {
-    transform: rotate(360deg) scale(1.1);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
+  opacity: 0.82;
 }
 
 .card {
-  padding: 2em;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 15px;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition-base), transform var(--transition-base);
 }
 
 .card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 .read-the-docs {
-  color: #aaa;
-  font-size: 0.9em;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
   font-style: italic;
-  transition: color 0.3s ease;
+  transition: color var(--transition-fast);
 }
 
 .read-the-docs:hover {
-  color: #fff;
+  color: var(--color-editorial-red);
 }
 
-/* Gaya untuk NewsCard */
+/* Legacy NewsCard selector. Keep available until card redesign. */
 .news-card {
-  background: linear-gradient(145deg, #2a2a2a, #333);
-  border-radius: 20px;
-  padding: 25px;
-  margin: 20px 0;
-  box-shadow: 5px 5px 20px rgba(0, 0, 0, 0.4);
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  margin: var(--space-5) 0;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition-base), transform var(--transition-base), border-color var(--transition-base);
 }
 
 .news-card:hover {
-  transform: translateY(-8px) scale(1.02);
-  box-shadow: 8px 8px 30px rgba(0, 0, 0, 0.5);
-  border-color: rgba(100, 108, 255, 0.4);
+  transform: translateY(-2px);
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
 }
 
 .news-card h3 {
-  color: #61dafb;
-  font-size: 1.6em;
-  margin-bottom: 15px;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  color: var(--color-text-primary);
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-4);
 }
 
 .news-card p {
-  color: #f0f0f0;
-  line-height: 1.7;
-  font-size: 1.1em;
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+  font-size: var(--text-base);
 }
 
-/* Gaya untuk HomePage */
+/* Legacy homepage selectors. Keep available until homepage redesign. */
 .portal-container {
-  background: rgba(25, 25, 25, 0.95);
-  border-radius: 25px;
-  padding: 40px;
-  margin: 30px auto;
-  max-width: 900px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-10);
+  margin: var(--space-8) auto;
+  max-width: var(--container-narrow-width);
+  box-shadow: var(--shadow-sm);
 }
 
 .portal-title {
-  color: #646cff;
-  text-shadow: 3px 3px 6px rgba(100, 108, 255, 0.4);
-  margin-bottom: 35px;
-  font-size: 3em;
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-8);
+  font-family: var(--font-editorial);
+  font-size: var(--text-3xl);
   font-weight: 700;
-  background: linear-gradient(45deg, #646cff, #ff6b6b);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 
-/* Animasi untuk loading content */
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(30px);
+    transform: translateY(var(--space-3));
   }
   to {
     opacity: 1;
@@ -130,5 +100,12 @@
 }
 
 .fade-in {
-  animation: fadeIn 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: fadeIn var(--transition-slow);
+}
+
+@media (max-width: 640px) {
+  .portal-container {
+    padding: var(--space-6);
+    margin: var(--space-5) var(--content-gutter);
+  }
 }

@@ -268,6 +268,10 @@ const AdminProfile = () => {
               <img
                 src={newImage || userData.profileImage || "https://via.placeholder.com/100"}
                 alt="Profile"
+                loading="lazy"
+                decoding="async"
+                width={100}
+                height={100}
                 style={avatarStyle}
               />
               <input

@@ -1,63 +1,77 @@
 .action-buttons {
   display: flex;
-  gap: 1rem;
-  margin-top: 1rem;
-  margin-bottom: 2rem;
-  justify-content: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
 }
 
 .action-button {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  background-color: #f4f4f4;
-  color: #333;
-  border: 1px solid #ccc;
-  padding: 0.5rem 1rem;
-  border-radius: 8px;
-  font-size: 1rem;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .action-button:hover {
-  background-color: #e9e9e9;
-  border-color: #999;
+  border-color: var(--color-editorial-red);
+  color: var(--color-editorial-red);
+}
+
+.action-button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .action-button.liked {
-  background-color: #ffe6e6;
-  color: #d90000;
-  border-color: #d90000;
+  border-color: var(--color-editorial-red);
+  background: var(--color-editorial-red);
+  color: var(--color-white);
 }
 
 .action-button.bookmarked {
-  background-color: #e6f0ff;
-  color: #0055cc;
-  border-color: #0055cc;
+  border-color: var(--color-charcoal);
+  background: var(--color-charcoal);
+  color: var(--color-white);
 }
 
 .icon {
-  font-size: 1.2rem;
+  font-size: 1rem;
 }
 
-.liked-icon {
-  color: #d90000;
-}
-
+.liked-icon,
 .bookmarked-icon {
-  color: #0055cc;
+  color: inherit;
 }
 
 .viewer-info {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  font-size: 0.9rem;
-  color: #666;
+  gap: var(--space-2);
   margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 .viewer-icon {
-  margin-right: 4px;
   font-size: 1rem;
+}
+
+@media (max-width: 480px) {
+  .action-buttons {
+    gap: var(--space-2);
+  }
+
+  .action-button {
+    padding: var(--space-2) var(--space-3);
+  }
 }

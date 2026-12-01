@@ -35,7 +35,7 @@ function Sports() {
               className="category-news-card"
               style={{ textDecoration: 'none', color: 'inherit' }}
             >
-              <img src={news.imageUrl} alt={news.title} className="category-news-img" />
+              <img src={news.imageUrl} alt={news.title} className="category-news-img" loading="lazy" decoding="async" width={600} height={300} />
               <h2>{news.title}</h2>
               <p>{news.description}</p>
               <p className="news-date">{news.date}</p>

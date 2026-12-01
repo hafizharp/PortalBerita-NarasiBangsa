@@ -91,6 +91,9 @@ const AuthorSidebar = () => {
         <img
           src={logo}
           alt="Author Dashboard Logo"
+          width={60}
+          height={60}
+          decoding="async"
           style={logoImageStyle}
         />
         <h2 style={portalTitleStyle}>Author Dashboard</h2>

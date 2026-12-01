@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import config from '../../../config';
 
-const useNewsAction = (news_id, user_id) => {
+const useNewsAction = (news_id, user_id, isAuthorView = false, onAuthNotice, enabled = true) => {
   const token = localStorage.getItem("token") || sessionStorage.getItem("token");
   const authHeaders = useMemo(
     () => (token ? { Authorization: "Bearer " + token } : {}),
@@ -11,40 +11,44 @@ const useNewsAction = (news_id, user_id) => {
   const [likeCount, setLikeCount] = useState(0);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [viewCount, setViewCount] = useState(0);
-  const [news, setNews] = useState(null);
 
-  // Fungsi untuk fetch status berita
-  const fetchNewsStatus = useCallback(async () => {
+  // Pemilik tunggal status like/bookmark
+  const fetchNewsStatus = useCallback(async (signal) => {
+    if (isAuthorView || !enabled) return;
+
     try {
       const [likeRes, bookmarkRes, newsRes] = await Promise.all([
-        // Fetch untuk status like
-        fetch(`${config.API_BASE_URL}/api/news/${news_id}/likes`, { headers: authHeaders }).then(res => res.json()).catch(() => ({ liked: false })),
-        // Fetch untuk status bookmark
-        fetch(`${config.API_BASE_URL}/api/news/${news_id}/bookmarks`, { headers: authHeaders }).then(res => res.json()).catch(() => ({ bookmarked: false })),
-        // Fetch untuk berita
-        fetch(`${config.API_BASE_URL}/api/news/${news_id}`).then(res => res.json()),
+        fetch(`${config.API_BASE_URL}/api/news/${news_id}/likes`, {
+          headers: authHeaders,
+          signal,
+        }).then((res) => res.json()),
+        fetch(`${config.API_BASE_URL}/api/news/${news_id}/bookmarks`, {
+          headers: authHeaders,
+          signal,
+        }).then((res) => res.json()),
+        fetch(`${config.API_BASE_URL}/api/news/${news_id}`, { signal }).then((res) => res.json()),
       ]);
 
-      // Menyimpan status like dan bookmark hanya untuk user yang sudah login
+      if (signal?.aborted) return;
+
       if (user_id) {
         setIsLiked(likeRes.liked);
         setIsBookmarked(bookmarkRes.bookmarked);
       }
 
-      // Menyimpan jumlah like dan view yang selalu dapat dilihat, termasuk oleh user anonim
       setLikeCount(newsRes.likes || 0);
       setViewCount(newsRes.views || 0);
-      setNews(newsRes);
-
     } catch (err) {
-      console.error('Error fetching news status:', err);
+      if (err.name !== "AbortError") {
+        console.error('Error fetching news status:', err);
+      }
     }
-  }, [news_id, user_id, authHeaders]);
+  }, [news_id, user_id, authHeaders, isAuthorView, enabled]);
 
   // Fungsi untuk toggle like, hanya untuk user yang sudah login
   const toggleLike = async () => {
     if (!user_id) {
-      alert("Silakan login untuk memberi like!");
+      if (onAuthNotice) onAuthNotice("Silakan login untuk memberi like.");
       return; // Menghentikan eksekusi jika user anonim
     }
 
@@ -69,7 +73,7 @@ const useNewsAction = (news_id, user_id) => {
   // Fungsi untuk toggle bookmark, hanya untuk user yang sudah login
   const toggleBookmark = async () => {
     if (!user_id) {
-      alert("Silakan login untuk menambahkan bookmark!");
+      if (onAuthNotice) onAuthNotice("Silakan login untuk menyimpan bookmark.");
       return; // Menghentikan eksekusi jika user anonim
     }
 
@@ -91,13 +95,18 @@ const useNewsAction = (news_id, user_id) => {
   };
 
   useEffect(() => {
-    if (news_id) {
-      fetchNewsStatus();
-    }
-  }, [news_id, user_id, fetchNewsStatus]);
+    if (!news_id) return undefined;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => fetchNewsStatus(controller.signal), 0);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [news_id, fetchNewsStatus]);
 
   return {
-    news,
     isLiked,
     likeCount,
     isBookmarked,

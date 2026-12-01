@@ -200,6 +200,10 @@ function CreateBerita() {
                     <img
                       src={formData.imagePreview}
                       alt="Image Preview"
+                      loading="lazy"
+                      decoding="async"
+                      width={800}
+                      height={450}
                       style={{
                         width: "100%",
                         maxHeight: "200px",

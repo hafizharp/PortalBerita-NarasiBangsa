@@ -177,6 +177,10 @@ function TrendingBar() {
               <img
                 src={trendingNews[0].imageUrl || 'https://via.placeholder.com/800x450'}
                 alt={trendingNews[0].title}
+                loading="lazy"
+                decoding="async"
+                width={800}
+                height={450}
                 style={{
                   width: '100%',
                   height: '100%',
@@ -277,6 +281,10 @@ function TrendingBar() {
               <img
                 src={news.imageUrl || 'https://via.placeholder.com/400x225'}
                 alt={news.title}
+                loading="lazy"
+                decoding="async"
+                width={400}
+                height={225}
                 style={{
                   width: '100%',
                   height: '100%',
